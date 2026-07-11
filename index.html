@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Deteksi Cacat Fisik Biji Kopi</title>
+    <meta name="description" content="Sistem deteksi cacat fisik biji kopi berbasis web menggunakan YOLOv8s. Unggah gambar biji kopi untuk mendeteksi jenis cacat secara otomatis.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="header" id="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" class="logo-svg">
+                            <path d="M211.75,44.25C195,27.47,170.37,20.79,142.46,25.44c-26.91,4.49-53.87,19.09-75.9,41.12s-36.63,49-41.12,75.9c-4.65,27.91,2,52.51,18.81,69.29C57.54,225.05,75.75,232,96.62,232a103.66,103.66,0,0,0,16.92-1.44c26.91-4.49,53.87-19.09,75.9-41.12s36.63-49,41.12-75.9C235.21,85.63,228.53,61,211.75,44.25ZM77.87,77.87C102.56,53.19,133,39.93,159.15,39.93a62.26,62.26,0,0,1,29,6.67A108.48,108.48,0,0,0,157.1,63.54c-19.2,15.16-31.63,36.32-36.94,62.89-9.72,48.58-44.7,65.18-67.48,70.84C28.71,168.76,39.4,116.35,77.87,77.87ZM178.13,178.13c-34.69,34.68-80.71,46.78-110.32,31.27A108.72,108.72,0,0,0,98.9,192.46c19.2-15.16,31.63-36.32,36.94-62.89,9.72-48.58,44.7-65.18,67.48-70.84C227.29,87.24,216.6,139.65,178.13,178.13Z"/>
+                        </svg>
+                    </div>
+                    <div class="logo-text">
+                        <h1>Deteksi Cacat Biji Kopi</h1>
+                        <p class="subtitle">Sistem Berbasis YOLOv8s</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main" id="main-content">
+        <div class="container">
+
+            <!-- Penjelasan Singkat -->
+            <section class="info-section" id="info-section">
+                <h2>Tentang Sistem</h2>
+                <p>Sistem ini menggunakan model <strong>YOLOv8s</strong> (<em>You Only Look Once</em>) untuk mendeteksi cacat fisik pada biji kopi secara otomatis melalui citra digital. Unggah gambar biji kopi Anda, dan sistem akan mengidentifikasi jenis cacat yang terdeteksi.</p>
+                <div class="class-chips">
+                    <span class="chip chip-black">Black Beans</span>
+                    <span class="chip chip-foreign">Foreign</span>
+                    <span class="chip chip-fungus">Fungus Damage</span>
+                    <span class="chip chip-insect">Insect Damage</span>
+                    <span class="chip chip-sour">Sour Beans</span>
+                </div>
+            </section>
+
+            <!-- Upload Area -->
+            <section class="upload-section" id="upload-section">
+                <h2>Unggah Gambar</h2>
+                <form id="upload-form" enctype="multipart/form-data">
+                    <div class="upload-area" id="upload-area">
+                        <div class="upload-placeholder" id="upload-placeholder">
+                            <div class="upload-icon">&#128247;</div>
+                            <p class="upload-text">Seret & letakkan gambar di sini</p>
+                            <p class="upload-subtext">atau klik untuk memilih file</p>
+                            <p class="upload-format">Format: .jpg, .jpeg, .png (maks. 16 MB)</p>
+                        </div>
+                        <div class="preview-container" id="preview-container" style="display:none;">
+                            <img id="preview-image" src="" alt="Preview gambar biji kopi">
+                            <button type="button" class="btn-remove" id="btn-remove" title="Hapus gambar">&#10005;</button>
+                        </div>
+                        <input type="file" id="file-input" name="image" accept=".jpg,.jpeg,.png" hidden>
+                    </div>
+                    <button type="submit" class="btn-detect" id="btn-detect" disabled>
+                        <span class="btn-text">Deteksi Sekarang</span>
+                        <span class="btn-loading" style="display:none;">
+                            <span class="spinner"></span>
+                            Memproses...
+                        </span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- Hasil Deteksi -->
+            <section class="result-section" id="result-section" style="display:none;">
+                <h2>Hasil Deteksi</h2>
+
+                <!-- Gambar Hasil -->
+                <div class="result-images" id="result-images">
+                    <div class="result-card">
+                        <h3>Gambar Asli</h3>
+                        <div class="image-wrapper">
+                            <img id="original-image" src="" alt="Gambar asli biji kopi">
+                        </div>
+                    </div>
+                    <div class="result-card">
+                        <h3>Hasil Deteksi</h3>
+                        <div class="image-wrapper">
+                            <img id="detected-image" src="" alt="Hasil deteksi cacat biji kopi">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ringkasan -->
+                <div class="summary-card" id="summary-card">
+                    <h3>Ringkasan Deteksi</h3>
+                    <div class="total-badge" id="total-badge">
+                        Total: <strong id="total-count">0</strong> biji kopi cacat terdeteksi
+                    </div>
+                    <div class="summary-table-wrapper">
+                        <table class="summary-table" id="summary-table">
+                            <thead>
+                                <tr>
+                                    <th>Kelas Cacat</th>
+                                    <th>Jumlah Biji</th>
+                                    <th>Rata-rata Confidence</th>
+                                    <th>Keterangan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="summary-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Detail Deteksi -->
+                <div class="detail-card" id="detail-card">
+                    <h3>Detail Per Biji Kopi</h3>
+                    <div class="summary-table-wrapper">
+                        <table class="detail-table" id="detail-table">
+                            <thead>
+                                <tr>
+                                    <th>Biji Ke-</th>
+                                    <th>Jenis Cacat</th>
+                                    <th>Tingkat Keyakinan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="detail-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tombol reset -->
+                <button type="button" class="btn-reset" id="btn-reset">Deteksi Gambar Lain</button>
+            </section>
+
+            <!-- Error -->
+            <section class="error-section" id="error-section" style="display:none;">
+                <div class="error-card">
+                    <div class="error-icon">&#9888;</div>
+                    <p id="error-message">Terjadi kesalahan.</p>
+                    <button type="button" class="btn-reset" id="btn-error-reset">Coba Lagi</button>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer" id="footer">
+        <div class="container">
+            <p>Sistem Deteksi Cacat Fisik Biji Kopi Berbasis Web &mdash; YOLOv8s</p>
+            <p class="footer-sub">Penelitian Skripsi &copy; 2025</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
